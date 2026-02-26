@@ -155,18 +155,18 @@ exports.deletePost = async (req, res) => {
         const post = await Post.findById(req.params.id);
 
         if (!post) {
-            return res.status(404).json({ success: false, error: 'Post not found' });
+            return res.status(404).json({ message: "Post bulunamadı" });
         }
 
-        // Make sure user is post author
-        if (post.author.toString() !== req.user.id) {
-            return res.status(403).json({ success: false, error: 'User not authorized to delete this post' });
-        }
+        //Sadece postu paylaşan kişi silsin diye bura
+        if (post.user.toString() !== req.user.id) {
+           return res.status(401).json({ message: "Bu işlem için yetkiniz yok" });
+         }
 
-        await post.deleteOne(); // Mongoose 5.x+ remove() is deprecated
+        await post.deleteOne(); // veya Post.findByIdAndDelete(req.params.id)
 
-        res.status(200).json({ success: true, data: {} });
+        res.status(200).json({ success: true, message: "Post başarıyla silindi" });
     } catch (error) {
-        res.status(500).json({ success: false, error: error.message });
+        res.status(500).json({ message: "Sunucu hatası", error: error.message });
     }
 };
